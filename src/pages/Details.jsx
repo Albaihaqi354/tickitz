@@ -182,9 +182,9 @@ function Details() {
         <section className="px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 py-4 sm:py-6 md:py-8 bg-gray-50">
           <h2 className="text-lg sm:text-xl md:text-2xl font-semibold">Book Tickets</h2>
           
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-4 sm:mt-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-4 sm:mt-6">
             <div>
-              <label className="hidden text-sm sm:text-base font-semibold sm:block mb-2">Choose Date</label>
+              <label className="text-sm sm:text-base font-semibold block mb-2">Choose Date</label>
               <div className="relative">
                 <select 
                   className="w-full bg-[#EFF0F6] cursor-pointer h-10 sm:h-11 rounded-lg px-4 text-sm sm:text-base outline-none appearance-none"
@@ -201,7 +201,7 @@ function Details() {
               </div>
             </div>
 
-            <div className='hidden sm:block'>
+            <div>
               <label className="text-sm sm:text-base font-semibold block mb-2">Choose Time</label>
               <div className="relative">
                 <select 
@@ -220,7 +220,7 @@ function Details() {
             </div>
 
             <div>
-              <label className="hidden text-sm sm:text-base font-semibold sm:block mb-2">Choose Location</label>
+              <label className="text-sm sm:text-base font-semibold block mb-2">Choose Location</label>
               <div className="relative">
                 <select 
                   className="w-full bg-[#EFF0F6] h-10 cursor-pointer sm:h-11 rounded-lg px-4 text-sm sm:text-base outline-none appearance-none"
