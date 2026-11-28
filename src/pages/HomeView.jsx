@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchNowPlaying } from '../redux/slices/movie.slice';
+import { fetchNowPlaying, fetchGenreList } from '../redux/slices/movie.slice';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getImageUrl } from '../api/image';
 import Header from "../components/Header";
@@ -15,7 +15,7 @@ function HomeView() {
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
   
-  const { nowPlaying, loading } = useSelector((state) => state.movie);
+  const { nowPlaying, genres: genreList, loading } = useSelector((state) => state.movie);
   
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [page, setPage] = useState(parseInt(searchParams.get('page')) || 1);
@@ -27,6 +27,7 @@ function HomeView() {
 
   useEffect(() => {
     dispatch(fetchNowPlaying());
+    dispatch(fetchGenreList());
   }, [dispatch]);
 
   useEffect(() => {
@@ -38,21 +39,38 @@ function HomeView() {
     setSearchParams(params, { replace: true });
   }, [search, selectedGenres, page, setSearchParams]);
 
+  // Mapping genre ID → nama menggunakan daftar genre dari TMDB
+  const getGenreNames = (genres) => {
+    if (!genres) return [];
+    // Format TMDB now_playing: genres = [28, 12, 878] (array of ID)
+    if (Array.isArray(genres) && genres.length > 0 && typeof genres[0] === 'number') {
+      return genres.map((id) => {
+        const found = genreList.find((g) => g.id === id);
+        return found ? found.name : null;
+      }).filter(Boolean);
+    }
+    // Format TMDB detail: genres = [{id, name}]
+    if (Array.isArray(genres) && genres.length > 0 && typeof genres[0] === 'object') {
+      return genres.map((g) => g.name);
+    }
+    // Format lama backend: genres = "Action, Drama" (string)
+    if (typeof genres === 'string') return genres.split(', ');
+    return [];
+  };
+
   const filteredMovies = useMemo(() => {
     return nowPlaying
       .filter((movie) => {
         if (selectedGenres.length === 0) return true;
-        if (!movie.genres) return false;
-        
-        const movieGenreList = movie.genres.split(', ');
-        return selectedGenres.some(selected => 
-          movieGenreList.some(movieGenre => movieGenre.toLowerCase() === selected.toLowerCase())
+        const movieGenreNames = getGenreNames(movie.genres);
+        return selectedGenres.some((selected) =>
+          movieGenreNames.some((name) => name.toLowerCase() === selected.toLowerCase())
         );
       })
       .filter((movie) =>
         movie.title.toLowerCase().includes(search.toLowerCase())
       );
-  }, [selectedGenres, search, nowPlaying]);
+  }, [selectedGenres, search, nowPlaying, genreList]);
 
   const ITEMS_PER_PAGE = 12;
   const TOTAL_PAGES = Math.ceil(filteredMovies.length / ITEMS_PER_PAGE) || 1;
@@ -93,15 +111,19 @@ function HomeView() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Gunakan genre yang benar-benar muncul di film yang sedang tayang
   const availableGenres = useMemo(() => {
-    const genresSet = new Set();
-    nowPlaying.forEach(movie => {
-      if (movie.genres) {
-        movie.genres.split(', ').forEach(g => genresSet.add(g));
+    const usedIds = new Set();
+    nowPlaying.forEach((movie) => {
+      if (Array.isArray(movie.genres)) {
+        movie.genres.forEach((g) => usedIds.add(typeof g === 'number' ? g : g.id));
       }
     });
-    return Array.from(genresSet).sort();
-  }, [nowPlaying]);
+    return genreList
+      .filter((g) => usedIds.has(g.id))
+      .map((g) => g.name)
+      .sort();
+  }, [nowPlaying, genreList]);
 
   if (loading && nowPlaying.length === 0) {
     return (
@@ -225,7 +247,7 @@ function HomeView() {
                   </p>
 
                   <div className="flex gap-2 sm:gap-2.5 mt-2 sm:mt-2.5 flex-wrap">
-                    {movie.genres && movie.genres.split(', ').slice(0, 2).map((name) => (
+                    {getGenreNames(movie.genres).slice(0, 2).map((name) => (
                       <p
                         key={name}
                         className="bg-[#A0A3BD1A] text-[#A0A3BD] text-xs sm:text-sm md:text-base p-1 px-2 sm:px-3 rounded-full"

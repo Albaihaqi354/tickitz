@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchMovieDetail } from '../redux/slices/movie.slice';
 import { fetchSchedules } from '../redux/slices/order.slice';
-import { getImageUrl } from '../api/image';
+import { getImageUrl, getBackdropUrl } from '../api/image';
 import Footer from '../components/Footer';
 import Header from '../components/Header';
 import EbvLogo from '../assets/ebv.svg';
@@ -26,8 +26,7 @@ function Details() {
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
   
-  const TMDB_IMAGE_BASE = import.meta.env.VITE_TMDB_IMAGE_BASE;
-  const backdropBase = "https://image.tmdb.org/t/p/original";
+
 
   useEffect(() => {
     window.scrollTo({
@@ -113,7 +112,7 @@ function Details() {
         <section className="relative -z-20">
           <div className="h-100 sm:h-full md:aspect-16/7 lg:aspect-21/9">
             <img 
-              src={movie.backdrop_path ? backdropBase + movie.backdrop_path : getImageUrl(movie.backdrop_url || movie.poster_url)} 
+              src={getBackdropUrl(movie.backdrop_path || movie.backdrop_url || movie.poster_path || movie.poster_url)}
               alt={movie.title}
               className="w-full h-full object-cover"
             />
@@ -125,7 +124,7 @@ function Details() {
           <div className="flex flex-col lg:flex-row gap-4 md:gap-6">
             <div className='flex justify-center lg:justify-start'>
               <img 
-                src={movie.poster_path ? TMDB_IMAGE_BASE + movie.poster_path : getImageUrl(movie.poster_url, 'https://via.placeholder.com/400x600?text=No+Image')} 
+                src={getImageUrl(movie.poster_path || movie.poster_url, 'https://via.placeholder.com/400x600?text=No+Image')}
                 alt={movie.title}
                 className="w-48 sm:w-56 md:w-64 lg:w-56 xl:w-64 h-auto rounded-xl object-cover shadow-lg"
               />

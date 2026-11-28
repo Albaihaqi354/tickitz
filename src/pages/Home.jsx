@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchNowPlaying, fetchUpcoming } from '../redux/slices/movie.slice';
+import { fetchNowPlaying, fetchUpcoming, fetchGenreList } from '../redux/slices/movie.slice';
 import { getImageUrl } from '../api/image';
 
 import ShieldIcon from '../assets/Shield.svg';
@@ -16,7 +16,7 @@ function Home() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   
-  const { nowPlaying, upcoming, loading } = useSelector((state) => state.movie);
+  const { nowPlaying, upcoming, genres: genreList, loading } = useSelector((state) => state.movie);
   
   const [upcomingIndex, setUpcomingIndex] = React.useState(0);
   
@@ -41,7 +41,21 @@ function Home() {
   useEffect(() => {
     dispatch(fetchNowPlaying());
     dispatch(fetchUpcoming());
+    dispatch(fetchGenreList());
   }, [dispatch]);
+
+  // Mapping genre IDs (TMDB) → nama, support juga format lama (string)
+  const getGenreNames = (genres) => {
+    if (!genres) return [];
+    if (Array.isArray(genres) && genres.length > 0 && typeof genres[0] === 'number') {
+      return genres.map((id) => genreList.find((g) => g.id === id)?.name).filter(Boolean);
+    }
+    if (Array.isArray(genres) && genres.length > 0 && typeof genres[0] === 'object') {
+      return genres.map((g) => g.name);
+    }
+    if (typeof genres === 'string') return genres.split(', ');
+    return [];
+  };
 
   const handleMovieClick = (movieId) => {
     navigate(`/movies/${movieId}`);
@@ -177,7 +191,7 @@ function Home() {
                   </div>
                   <p className='mt-3 text-lg font-semibold line-clamp-2'>{movie.title}</p>
                   <div className='flex gap-2 mt-2 flex-wrap'>
-                    {movie.genres && movie.genres.split(', ').slice(0, 2).map((genre, idx) => (
+                    {getGenreNames(movie.genres).slice(0, 2).map((genre, idx) => (
                       <span key={idx} className='bg-[#A0A3BD1A] text-[#A0A3BD] text-sm px-3 py-1 rounded-full'>
                         {genre}
                       </span>
@@ -221,7 +235,7 @@ function Home() {
                 </div>
                 <p className='mt-4 text-lg font-semibold line-clamp-2'>{movie.title}</p>
                 <div className='flex gap-2 mt-2 flex-wrap'>
-                  {movie.genres && movie.genres.split(', ').slice(0, 2).map((genre, idx) => (
+                  {getGenreNames(movie.genres).slice(0, 2).map((genre, idx) => (
                     <span key={idx} className='bg-[#A0A3BD1A] text-[#A0A3BD] text-sm px-3 py-1 rounded-full'>
                       {genre}
                     </span>
@@ -313,7 +327,7 @@ function Home() {
                     {new Date(movie.release_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long'})}
                   </p>
                   <div className='flex gap-2 mt-2 flex-wrap'>
-                    {movie.genres && movie.genres.split(', ').slice(0, 2).map((genre, idx) => (
+                    {getGenreNames(movie.genres).slice(0, 2).map((genre, idx) => (
                       <span key={idx} className='bg-[#A0A3BD1A] text-[#A0A3BD] text-sm px-3 py-1 rounded-full'>
                         {genre}
                       </span>
@@ -360,7 +374,7 @@ function Home() {
                   {new Date(movie.release_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long'})}
                 </p>
                 <div className='flex gap-2 mt-2 flex-wrap'>
-                  {movie.genres && movie.genres.split(', ').slice(0, 2).map((genre, idx) => (
+                  {getGenreNames(movie.genres).slice(0, 2).map((genre, idx) => (
                     <span key={idx} className='bg-[#A0A3BD1A] text-[#A0A3BD] text-sm px-3 py-1 rounded-full'>
                       {genre}
                     </span>
